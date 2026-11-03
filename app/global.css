@@ -1,0 +1,187 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --font-sans: var(--font-body);
+  --color-accent: #ff8a4c;
+}
+
+::selection {
+  background-color: var(--color-accent);
+  color: #000;
+}
+
+:root {
+  --sh-class: #ffb38a;
+  --sh-identifier: #e5e5e5;
+  --sh-sign: #737373;
+  --sh-string: #a3d9a5;
+  --sh-keyword: #ff8a4c;
+  --sh-comment: #737373;
+  --sh-jsxliterals: #ffb38a;
+  --sh-property: #d4d4d4;
+  --sh-entity: #ffb38a;
+}
+
+html {
+  color-scheme: dark;
+  min-width: 360px;
+}
+
+.prose {
+  @apply text-[1.0625rem] leading-[1.75] text-neutral-300;
+}
+
+.prose p {
+  @apply my-5;
+}
+
+.prose strong {
+  @apply font-semibold text-neutral-100;
+}
+
+.prose a {
+  @apply underline decoration-accent/50 decoration-1 underline-offset-3 transition-colors hover:text-accent;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  @apply relative scroll-mt-8 font-semibold tracking-tight text-neutral-100;
+}
+
+.prose h2 {
+  @apply mt-12 mb-3 text-2xl leading-tight;
+}
+
+.prose h3 {
+  @apply mt-10 mb-2 text-xl leading-snug;
+}
+
+.prose h4 {
+  @apply mt-8 mb-2 text-lg leading-snug;
+}
+
+.prose .anchor {
+  @apply invisible absolute -ml-6 w-6 no-underline;
+}
+
+.prose .anchor::after {
+  @apply text-base text-neutral-700;
+  content: '#';
+}
+
+.prose *:hover > .anchor {
+  @apply visible;
+}
+
+.prose ul {
+  @apply my-5 list-disc pl-5 marker:text-accent;
+}
+
+.prose ol {
+  @apply my-5 list-decimal pl-5 marker:text-accent;
+}
+
+.prose li {
+  @apply my-1.5 pl-1;
+}
+
+.prose li > ul,
+.prose li > ol {
+  @apply my-1.5;
+}
+
+.prose blockquote {
+  @apply my-6 border-l-2 border-accent pl-4 text-neutral-200;
+}
+
+.prose hr {
+  @apply my-14 border-neutral-900;
+}
+
+.prose figure {
+  @apply my-8;
+}
+
+.prose figcaption {
+  @apply mt-2 text-sm text-neutral-500;
+}
+
+.prose img {
+  @apply h-auto max-w-full;
+}
+
+.prose pre {
+  @apply my-6 overflow-x-auto border border-neutral-900 p-4 font-mono text-sm;
+  scrollbar-width: none;
+}
+
+.prose pre::-webkit-scrollbar {
+  display: none;
+}
+
+.prose code {
+  @apply font-mono text-[0.875em] text-accent;
+}
+
+.prose pre code {
+  @apply text-sm text-neutral-200;
+  line-height: 1.6;
+}
+
+.prose table {
+  @apply my-6 block max-w-fit overflow-x-auto text-sm;
+}
+
+.prose th,
+.prose td {
+  @apply border-b border-neutral-900 py-2 pr-8 text-left;
+}
+
+.prose th {
+  @apply text-xs font-medium text-neutral-500;
+}
+
+.prose .callout {
+  @apply my-6 flex gap-3 border border-neutral-900 px-4 py-3;
+}
+
+.prose .callout > div {
+  @apply min-w-0 flex-1;
+}
+
+.prose .todo {
+  @apply my-1.5 flex items-start gap-2.5;
+}
+
+.prose .todo input {
+  @apply mt-[0.5em] accent-accent;
+}
+
+.prose details {
+  @apply my-5;
+}
+
+.prose summary {
+  @apply cursor-pointer marker:text-accent;
+}
+
+.prose details > :not(summary) {
+  @apply ml-4;
+}
+
+.prose .indent {
+  @apply ml-6;
+}
+
+.prose .columns {
+  @apply my-6 grid gap-6 md:auto-cols-fr md:grid-flow-col;
+}
+
+.prose .video {
+  @apply aspect-video w-full;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}

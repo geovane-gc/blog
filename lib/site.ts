@@ -1,0 +1,16 @@
+export const site = {
+  name: 'Geovane Cazal',
+  description: 'Software engineer building Datamase. Writing about code, products and what I learn along the way.',
+  github: 'https://github.com/geovane-gc',
+  linkedin: 'https://www.linkedin.com/in/geovane-gallotti-cazal/',
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/$/, ''),
+}
+
+export function formatDate(date: string) {
+  return new Date(date).toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+}
