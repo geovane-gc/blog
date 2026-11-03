@@ -1,4 +1,4 @@
-import { getImageUrl } from '@/lib/notion'
+import { getFile } from '@/lib/notion'
 
 const BLOCK_ID = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i
 
@@ -9,10 +9,17 @@ export async function GET(
   const { blockId } = await params
   if (!BLOCK_ID.test(blockId)) return new Response(null, { status: 404 })
 
-  const url = await getImageUrl(blockId)
-  if (!url) return new Response(null, { status: 404 })
+  const file = await getFile(blockId)
+  if (!file) return new Response(null, { status: 404 })
 
-  const image = await fetch(url, { cache: 'no-store' })
+  if (file.type === 'video') {
+    return new Response(null, {
+      status: 307,
+      headers: { Location: file.url, 'Cache-Control': 'no-store' },
+    })
+  }
+
+  const image = await fetch(file.url, { cache: 'no-store' })
   if (!image.ok) return new Response(null, { status: 502 })
 
   return new Response(image.body, {

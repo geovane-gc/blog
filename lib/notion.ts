@@ -12,12 +12,17 @@ import type {
   PageObjectResponse,
 } from '@notionhq/client/build/src/api-endpoints'
 
+export type PostType = 'post' | 'note' | 'recommendation'
+
 export type Post = {
   id: string
   slug: string
   title: string
   date: string
   summary: string
+  type: PostType
+  category: string
+  rating: number | null
 }
 
 export type Block = BlockObjectResponse & { children?: Block[] }
@@ -64,6 +69,15 @@ function plainText(property: Property | undefined) {
   return ''
 }
 
+function selectName(property: Property | undefined) {
+  return property?.type === 'select' ? (property.select?.name ?? '') : ''
+}
+
+function postType(property: Property | undefined): PostType {
+  const name = selectName(property).toLowerCase()
+  return name === 'note' || name === 'recommendation' ? name : 'post'
+}
+
 export function slugify(value: string) {
   return value
     .normalize('NFD')
@@ -81,12 +95,19 @@ function toPost(page: PageObjectResponse): Omit<Post, 'slug'> & { baseSlug: stri
   const dateProperty = page.properties.Date
   const date =
     (dateProperty?.type === 'date' && dateProperty.date?.start) || page.created_time
+  const type = postType(page.properties.Type)
+  const ratingProperty = page.properties.Rating
+  const rawRating = ratingProperty?.type === 'number' ? ratingProperty.number : null
+  const rating = rawRating === null ? null : Math.min(5, Math.max(0, Math.round(rawRating)))
 
   return {
     id: page.id,
     title,
     date,
     summary: plainText(page.properties.Summary),
+    type,
+    category: type === 'recommendation' ? selectName(page.properties.Category) : '',
+    rating: type === 'recommendation' ? rating : null,
     baseSlug: slugify(plainText(page.properties.Slug) || title) || page.id.replaceAll('-', ''),
   }
 }
@@ -139,13 +160,17 @@ async function fetchChildren(blockId: string): Promise<Block[]> {
 
 export const getPostBlocks = cache((pageId: string) => fetchChildren(pageId))
 
-export async function getImageUrl(blockId: string) {
+export async function getFile(blockId: string) {
   try {
     const block = await getClient().blocks.retrieve({ block_id: blockId })
-    if (!isFullBlock(block) || block.type !== 'image' || block.image.type !== 'file') {
-      return null
+    if (!isFullBlock(block)) return null
+    if (block.type === 'image' && block.image.type === 'file') {
+      return { type: 'image' as const, url: block.image.file.url }
     }
-    return block.image.file.url
+    if (block.type === 'video' && block.video.type === 'file') {
+      return { type: 'video' as const, url: block.video.file.url }
+    }
+    return null
   } catch (error) {
     if (APIResponseError.isAPIResponseError(error) && error.status < 500) return null
     throw error

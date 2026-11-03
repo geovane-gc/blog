@@ -19,8 +19,10 @@ export async function Sidebar() {
         </Link>
         <p className="mt-2 text-sm leading-relaxed text-neutral-400">{site.description}</p>
       </div>
-      <nav aria-label="Posts" className="max-h-36 min-h-0 overflow-y-auto md:max-h-none md:flex-1">
-        <PostNav posts={posts.map(({ id, slug, title }) => ({ id, slug, title }))} />
+      <nav aria-label="Posts" className="max-h-52 min-h-0 overflow-y-auto md:max-h-none md:flex-1">
+        <PostNav
+          posts={posts.map(({ id, slug, title, type, rating }) => ({ id, slug, title, type, rating }))}
+        />
       </nav>
       <section aria-labelledby="contact" className="text-sm">
         <h2 id="contact" className="mb-2 font-medium text-neutral-300">

@@ -146,7 +146,7 @@ function BlockView({ block, context }: { block: Block; context: Context }) {
     case 'image': {
       const src =
         block.image.type === 'file'
-          ? `/api/notion-image/${block.id}`
+          ? `/api/notion-file/${block.id}`
           : block.image.external.url
       return (
         <figure>
@@ -156,6 +156,14 @@ function BlockView({ block, context }: { block: Block; context: Context }) {
       )
     }
     case 'video': {
+      if (block.video.type === 'file') {
+        return (
+          <figure>
+            <video src={`/api/notion-file/${block.id}`} controls preload="metadata" className="w-full" />
+            <Caption text={block.video.caption} context={context} />
+          </figure>
+        )
+      }
       if (block.video.type !== 'external') return null
       const url = block.video.external.url
       const id = youtubeId(url)

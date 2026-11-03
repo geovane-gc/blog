@@ -13,6 +13,9 @@ A minimal personal blog whose posts live in Notion. Publish in Notion and the si
    | `Date`      | Date     | no       | Shown date and sort order, defaults to created time |
    | `Slug`      | Text     | no       | Custom URL, defaults to the title                   |
    | `Summary`   | Text     | no       | Used for SEO and RSS                                |
+   | `Type`      | Select   | no       | `Post`, `Note` or `Recommendation`, defaults to Post |
+   | `Category`  | Select   | no       | Recommendations only, for example Game or Movie     |
+   | `Rating`    | Number   | no       | Recommendations only, 0 to 5 stars                  |
 
 2. Create an internal integration at https://www.notion.so/profile/integrations and copy its token.
 3. Open the database, then `...` > `Connections`, and add the integration.
@@ -44,7 +47,7 @@ Spam protection is a hidden trap field, a minimum time to fill the form, input v
 
 Pages regenerate at most once every 60 seconds, on the next visit after that window. A change in Notion is live after about a minute, and the first visitor after that may still get the previous version.
 
-Files uploaded to Notion have links that expire after an hour, so post images go through `/api/notion-image/[blockId]`, which asks Notion for a fresh link and serves the image with CDN caching.
+Files uploaded to Notion have links that expire after an hour, so uploaded images and videos go through `/api/notion-file/[blockId]`, which asks Notion for a fresh link. Images are served with CDN caching, and videos redirect to the fresh link.
 
 Changing a post's title changes its URL unless `Slug` is set. Set `Slug` on posts whose links you share.
 
