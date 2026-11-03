@@ -3,6 +3,7 @@ import { highlight } from 'sugar-high'
 import type { RichTextItemResponse } from '@notionhq/client/build/src/api-endpoints'
 import type { Block, Post } from '@/lib/notion'
 import { slugify } from '@/lib/notion'
+import { ZoomableImage } from '@/components/zoomable-image'
 
 type Context = { postsById: Map<string, Post> }
 
@@ -150,7 +151,7 @@ function BlockView({ block, context }: { block: Block; context: Context }) {
           : block.image.external.url
       return (
         <figure>
-          <img src={src} alt={plain(block.image.caption)} loading="lazy" />
+          <ZoomableImage src={src} alt={plain(block.image.caption)} />
           <Caption text={block.image.caption} context={context} />
         </figure>
       )

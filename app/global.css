@@ -111,6 +111,14 @@ html {
   @apply h-auto max-w-full;
 }
 
+.prose .zoom img {
+  @apply h-full w-full object-contain;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 .prose pre {
   @apply my-6 overflow-x-auto border border-neutral-900 p-4 font-mono text-sm;
   scrollbar-width: none;
