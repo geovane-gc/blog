@@ -1,8 +1,59 @@
 # Blog
 
-A minimal personal blog whose posts live in Notion. Publish in Notion and the site updates by itself, with no redeploy.
+Geovane Cazal's personal blog: a Next.js site that renders posts written in a Notion database. Live at
+[geovanegc.vercel.app](https://geovanegc.vercel.app).
 
-## Notion setup
+## About
+
+Writing happens in Notion; this site only reads from it. Publish a page in Notion and the site updates by itself, with
+no redeploy. It holds three kinds of entries (posts, short notes and recommendations with a category and star rating),
+plus a contact form that emails the owner without exposing his address. It is built for a single author, and anyone can
+reuse it by pointing it at their own Notion database.
+
+## Status
+
+**Complete.** Everything a Notion-backed personal blog needs is implemented and wired: listing, post pages, Notion block
+rendering, media proxying, RSS, sitemap and the contact form. `npm run typecheck` passes. There are no automated tests,
+and `npm run build` needs real Notion credentials, so the build was not run during this review. Last commit: 2026-11-03.
+
+Implemented ✅
+- Home page with the latest post and a sidebar listing every entry, grouped by type (`app/page.tsx`, `components/sidebar.tsx`, `components/post-nav.tsx`)
+- Post pages by slug (`app/posts/[slug]/page.tsx`)
+- Notion block rendering, code highlighting with sugar-high, zoomable images (`components/notion-blocks.tsx`)
+- Post types: Post, Note and Recommendation with category and 0–5 star rating (`lib/notion.ts`, `components/stars.tsx`)
+- Fresh links for expiring Notion file uploads (`app/api/notion-file/[blockId]/route.ts`)
+- Contact form through Resend with honeypot, minimum fill time, validation and per-IP rate limit (`app/contact/`, `app/api/contact/route.ts`)
+- RSS feed, sitemap, robots and a 404 page (`app/rss/route.ts`, `app/sitemap.ts`, `app/robots.ts`, `app/not-found.tsx`)
+- Incremental regeneration: changes in Notion go live in about a minute
+
+Known limitations 🚧
+- The contact rate limit is in memory, so on serverless hosts it applies per instance
+- No CAPTCHA; add one (for example Cloudflare Turnstile) if spam gets through
+- No automated tests
+
+## Tech stack
+
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, the official Notion client (`@notionhq/client`),
+sugar-high for code highlighting, and Resend's HTTP API for e-mail.
+
+## Getting started
+
+Prerequisites: Node.js and npm, a Notion account, and optionally a Resend account for the contact form.
+
+### Environment variables
+
+Copy `.env.example` to `.env.local`:
+
+| Variable | Purpose |
+| --- | --- |
+| `NOTION_TOKEN` | Notion internal integration token |
+| `NOTION_DATABASE_ID` | The `Posts` database ID or its full URL |
+| `NEXT_PUBLIC_SITE_URL` | Public URL of the site (default `http://localhost:3000`) |
+| `RESEND_API_KEY` | Resend API key for the contact form |
+| `CONTACT_TO_EMAIL` | Where contact messages are delivered |
+| `CONTACT_FROM_EMAIL` | Optional sender, once you have a verified domain |
+
+### Notion setup
 
 1. Create a full-page database in Notion called `Posts`, with these properties. The names must match exactly.
 
@@ -21,11 +72,13 @@ A minimal personal blog whose posts live in Notion. Publish in Notion and the si
 3. Open the database, then `...` > `Connections`, and add the integration.
 4. Copy `.env.example` to `.env.local` and fill it in. `NOTION_DATABASE_ID` accepts the ID or the full database URL.
 
-## Run
+### Run
 
 ```sh
 npm install
-npm run dev
+npm run dev        # http://localhost:3000
+npm run typecheck  # tsc --noEmit
+npm run build && npm start   # production build
 ```
 
 ## Deploy
@@ -58,3 +111,11 @@ Name, description and profile links are in `lib/site.ts`. The left column is in 
 The home page always shows the latest published post, and the left column lists every post.
 
 `NOTION_BASE_URL` and `RESEND_API_URL` optionally point at different API hosts, which is useful for testing against a mock.
+
+## Project structure
+
+```
+app/          Routes: home, posts/[slug], contact, rss, sitemap, robots, API routes
+components/   Sidebar, post view, Notion block renderer, contact form
+lib/          Notion client and queries (notion.ts), site config (site.ts)
+```
