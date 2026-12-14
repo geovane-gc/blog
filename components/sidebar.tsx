@@ -6,6 +6,7 @@ import { site } from '@/lib/site'
 const profiles = [
   { href: site.github, label: 'GitHub' },
   { href: site.linkedin, label: 'LinkedIn' },
+  { href: site.x, label: 'X' },
 ]
 
 export async function Sidebar() {
