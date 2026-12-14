@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from 'react'
 import { highlight } from 'sugar-high'
 import type { RichTextItemResponse } from '@notionhq/client/build/src/api-endpoints'
 import type { Block, Post } from '@/lib/notion'
-import { slugify } from '@/lib/notion'
+import { headingId, plain } from '@/lib/reading'
 import { ZoomableImage } from '@/components/zoomable-image'
 
 type Context = { postsById: Map<string, Post> }
@@ -41,10 +41,6 @@ function RichText({ text, context }: { text: RichTextItemResponse[]; context: Co
   })
 }
 
-function plain(text: RichTextItemResponse[]) {
-  return text.map((part) => part.plain_text).join('')
-}
-
 function Heading({
   level,
   text,
@@ -55,7 +51,7 @@ function Heading({
   context: Context
 }) {
   const Tag = `h${level}` as const
-  const id = slugify(plain(text))
+  const id = headingId(text)
   return (
     <Tag id={id}>
       <a href={`#${id}`} className="anchor" aria-hidden="true" tabIndex={-1} />

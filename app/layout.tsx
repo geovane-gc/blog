@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`bg-black text-neutral-100 ${inter.variable}`}>
-      <body className="mx-auto grid max-w-5xl gap-10 px-6 font-sans antialiased md:grid-cols-[14rem_minmax(0,1fr)] md:gap-16">
+      <body className="mx-auto grid max-w-5xl gap-10 xl:max-w-[82rem] px-6 font-sans antialiased md:grid-cols-[14rem_minmax(0,1fr)] md:gap-16">
         <Sidebar />
         <main className="min-w-0 pb-20 md:py-14">{children}</main>
       </body>
