@@ -25,12 +25,11 @@ export function ReadingRail({
       const distance = bottom - window.innerHeight
       setProgress(distance > 0 ? Math.min(1, Math.max(0, window.scrollY / distance)) : 0)
 
-      let active: string | null = null
-      for (const { id } of tree) {
+      const active = tree.findLast(({ id }) => {
         const heading = document.getElementById(id)
-        if (heading && heading.getBoundingClientRect().top < window.innerHeight * ACTIVE_LINE) active = id
-      }
-      setActiveId(active)
+        return heading !== null && heading.getBoundingClientRect().top < window.innerHeight * ACTIVE_LINE
+      })
+      setActiveId(active?.id ?? null)
     }
 
     update()
