@@ -2,18 +2,17 @@ import type { ReactNode } from 'react'
 import { createContext, NotionBlocks } from '@/components/notion-blocks'
 import { ReadingRail } from '@/components/reading-rail'
 import { Stars } from '@/components/stars'
-import { getPostBlocks, getPosts, type Post } from '@/lib/notion'
+import { getPostBlocks, getPosts, type Post, type PostType } from '@/lib/notion'
 import { buildTree, readingMinutes } from '@/lib/reading'
 import { formatDate } from '@/lib/site'
 
+const typeLabels: Record<PostType, string> = { post: 'Post', note: 'Note', recommendation: 'Recommendation' }
+
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div>
-      <dt className="font-mono text-xs tracking-[.02em] text-neutral-500 uppercase">{label}</dt>
-      <dd className="text-sm">
-        <span className="font-mono text-neutral-600">└ </span>
-        {children}
-      </dd>
+    <div className="flex items-baseline gap-2.5 rounded-lg border border-line bg-surface px-3 py-2">
+      <dt className="font-mono text-[11px] tracking-[.06em] text-muted uppercase">{label}</dt>
+      <dd className="text-sm">{children}</dd>
     </div>
   )
 }
@@ -25,11 +24,18 @@ export async function PostView({ post }: { post: Post }) {
 
   return (
     <ReadingRail tree={buildTree(blocks)} readingTime={readingTime}>
-      <h1 className="text-3xl font-semibold tracking-tight text-balance md:text-4xl">{post.title}</h1>
-      <dl className="mt-4 mb-10 grid grid-cols-[repeat(auto-fill,minmax(9rem,max-content))] gap-x-10 gap-y-4 text-neutral-300">
+      <p className="mb-3.5 flex items-center gap-2 font-mono text-[11px] tracking-[.08em] text-muted uppercase">
+        <span aria-hidden="true" className="size-1.5 bg-accent" />
+        {typeLabels[post.type]}
+      </p>
+      <h1 className="text-[2rem] leading-[1.1] font-semibold tracking-[-.03em] text-balance md:text-[2.75rem]">
+        {post.title}
+      </h1>
+      <dl className="mt-7 mb-10 flex flex-wrap gap-2">
         <Field label="Published">
           <time dateTime={post.date}>{formatDate(post.date)}</time>
         </Field>
+        <Field label="Type">{typeLabels[post.type]}</Field>
         {post.category && <Field label="Category">{post.category}</Field>}
         {post.rating !== null && (
           <Field label="Rating">
