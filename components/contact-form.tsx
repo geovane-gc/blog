@@ -5,7 +5,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 type Status = 'idle' | 'sending' | 'sent'
 
 const field =
-  'w-full rounded-none border border-neutral-800 bg-transparent px-3 py-2 text-neutral-100 outline-none transition-colors focus:border-accent'
+  'w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-ink outline-none transition-colors focus:border-accent'
 
 export function ContactForm() {
   const startedAt = useRef(0)
@@ -46,15 +46,15 @@ export function ContactForm() {
 
   return (
     <form onSubmit={submit} className="flex max-w-lg flex-col gap-5">
-      <label className="flex flex-col gap-1.5 text-sm text-neutral-400">
+      <label className="flex flex-col gap-1.5 text-sm text-ink-2">
         Name
         <input name="name" required maxLength={100} autoComplete="name" className={field} />
       </label>
-      <label className="flex flex-col gap-1.5 text-sm text-neutral-400">
+      <label className="flex flex-col gap-1.5 text-sm text-ink-2">
         Email
         <input name="email" type="email" required maxLength={200} autoComplete="email" className={field} />
       </label>
-      <label className="flex flex-col gap-1.5 text-sm text-neutral-400">
+      <label className="flex flex-col gap-1.5 text-sm text-ink-2">
         Message
         <textarea name="message" required minLength={10} maxLength={5000} rows={6} className={field} />
       </label>
@@ -72,7 +72,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={status === 'sending'}
-        className="self-start bg-accent px-4 py-2 text-sm font-medium text-black transition-opacity hover:opacity-85 disabled:opacity-50"
+        className="self-start rounded-md bg-accent px-4 py-2 text-sm font-semibold text-bg transition-opacity hover:opacity-85 disabled:opacity-50"
       >
         {status === 'sending' ? 'Sending…' : 'Send message'}
       </button>

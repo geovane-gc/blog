@@ -19,13 +19,13 @@ export function ZoomableImage({ src, alt }: { src: string; alt: string }) {
         ref={dialog}
         onClick={() => dialog.current?.close()}
         aria-label={alt || 'Expanded image'}
-        className="zoom m-0 h-dvh max-h-none w-screen max-w-none cursor-zoom-out bg-black/95 p-4 backdrop:bg-black md:p-8"
+        className="zoom m-0 h-dvh max-h-none w-screen max-w-none cursor-zoom-out bg-bg/95 p-4 backdrop:bg-bg md:p-8"
       >
         <img src={src} alt={alt} loading="lazy" />
         <button
           type="button"
           aria-label="Close image"
-          className="fixed top-3 right-4 text-2xl leading-none text-neutral-300 transition-colors hover:text-accent"
+          className="fixed top-3 right-4 text-2xl leading-none text-ink-2 transition-colors hover:text-accent"
         >
           ×
         </button>

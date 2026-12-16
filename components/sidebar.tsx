@@ -9,51 +9,43 @@ const profiles = [
   { href: site.x, label: 'X' },
 ]
 
+const linkClass = 'transition-colors hover:text-ink'
+
 export async function Sidebar() {
   const posts = await getPosts()
 
   return (
-    <aside className="flex flex-col gap-8 pt-10 md:sticky md:top-0 md:h-dvh md:gap-10 md:py-14">
-      <div>
-        <Link href="/" className="font-semibold tracking-tight transition-colors hover:text-accent">
-          {site.name}
-        </Link>
-        <p className="mt-2 text-sm leading-relaxed text-neutral-400">{site.description}</p>
-      </div>
-      <nav aria-label="Posts" className="max-h-52 min-h-0 overflow-y-auto md:max-h-none md:flex-1">
+    <aside
+      data-mask=""
+      className="flex max-w-[260px] flex-[1_1_220px] flex-col gap-8 bg-bg shadow-[0_0_0_16px_var(--color-bg)]"
+    >
+      <p className="text-sm leading-relaxed text-ink-2">{site.description}</p>
+      <nav aria-label="Posts">
         <PostNav
           posts={posts.map(({ id, slug, title, type, rating }) => ({ id, slug, title, type, rating }))}
         />
       </nav>
-      <section aria-labelledby="contact" className="text-sm">
-        <h2 id="contact" className="mb-2 font-medium text-neutral-300">
-          Contact
-        </h2>
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-neutral-500">
+      <nav aria-label="Contact">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-muted">
           <li>
-            <Link className="transition-colors hover:text-accent" href="/contact">
+            <Link className={linkClass} href="/contact">
               Message
             </Link>
           </li>
           {profiles.map((profile) => (
             <li key={profile.label}>
-              <a
-                className="transition-colors hover:text-accent"
-                rel="noopener noreferrer"
-                target="_blank"
-                href={profile.href}
-              >
+              <a className={linkClass} rel="noopener noreferrer" target="_blank" href={profile.href}>
                 {profile.label}
               </a>
             </li>
           ))}
           <li>
-            <a className="transition-colors hover:text-accent" href="/rss">
+            <a className={linkClass} href="/rss">
               RSS
             </a>
           </li>
         </ul>
-      </section>
+      </nav>
     </aside>
   )
 }

@@ -2,24 +2,41 @@
 
 @theme inline {
   --font-sans: var(--font-body);
-  --color-accent: #ff8a4c;
+  --font-mono: var(--font-label);
+}
+
+@theme static {
+  --color-bg: #080808;
+  --color-surface: #050505;
+  --color-line: #2c2c2c;
+  --color-line-soft: #1f1f1f;
+  --color-ink: #ededed;
+  --color-ink-2: #b8b8b8;
+  --color-ink-3: #c9c9c9;
+  --color-muted: #9a9a9a;
+  --color-faint: #7d7d7d;
+  --color-dim: #4a4a4a;
+  --color-cell: #1c1c1c;
+  --color-chip: #082b0b;
+  --color-chip-line: #2e4c31;
+  --color-accent: #0eff00;
 }
 
 ::selection {
   background-color: var(--color-accent);
-  color: #000;
+  color: var(--color-bg);
 }
 
 :root {
-  --sh-class: #ffb38a;
-  --sh-identifier: #e5e5e5;
-  --sh-sign: #737373;
-  --sh-string: #a3d9a5;
-  --sh-keyword: #ff8a4c;
-  --sh-comment: #737373;
-  --sh-jsxliterals: #ffb38a;
-  --sh-property: #d4d4d4;
-  --sh-entity: #ffb38a;
+  --sh-class: #9bf00b;
+  --sh-identifier: var(--color-ink);
+  --sh-sign: var(--color-faint);
+  --sh-string: #90f910;
+  --sh-keyword: var(--color-accent);
+  --sh-comment: var(--color-faint);
+  --sh-jsxliterals: #90f910;
+  --sh-property: var(--color-ink);
+  --sh-entity: #9bf00b;
 }
 
 html {
@@ -28,7 +45,7 @@ html {
 }
 
 .prose {
-  @apply text-[1.0625rem] leading-[1.75] text-neutral-300;
+  @apply text-[1.0625rem] leading-[1.75] text-ink-3;
 }
 
 .prose p {
@@ -36,21 +53,26 @@ html {
 }
 
 .prose strong {
-  @apply font-semibold text-neutral-100;
+  @apply font-semibold text-ink;
 }
 
 .prose a {
-  @apply underline decoration-accent/50 decoration-1 underline-offset-3 transition-colors hover:text-accent;
+  @apply text-ink underline decoration-accent/50 decoration-1 underline-offset-3 transition-colors hover:text-accent;
 }
 
 .prose h2,
 .prose h3,
 .prose h4 {
-  @apply relative scroll-mt-8 font-semibold tracking-tight text-neutral-100;
+  @apply relative scroll-mt-8 font-semibold tracking-tight text-ink;
 }
 
 .prose h2 {
-  @apply mt-12 mb-3 text-2xl leading-tight;
+  @apply mt-12 mb-3 flex items-center gap-3 text-[1.625rem] leading-tight;
+}
+
+.prose h2::before {
+  @apply size-2 flex-none bg-accent;
+  content: '';
 }
 
 .prose h3 {
@@ -66,7 +88,7 @@ html {
 }
 
 .prose .anchor::after {
-  @apply text-base text-neutral-700;
+  @apply text-base text-dim;
   content: '#';
 }
 
@@ -75,11 +97,12 @@ html {
 }
 
 .prose ul {
-  @apply my-5 list-disc pl-5 marker:text-accent;
+  @apply my-5 pl-5;
+  list-style-type: square;
 }
 
 .prose ol {
-  @apply my-5 list-decimal pl-5 marker:text-accent;
+  @apply my-5 list-decimal pl-5;
 }
 
 .prose li {
@@ -92,11 +115,11 @@ html {
 }
 
 .prose blockquote {
-  @apply my-6 border-l-2 border-accent pl-4 text-neutral-200;
+  @apply my-6 rounded-lg border border-chip-line bg-chip/50 px-[18px] py-3.5 text-ink;
 }
 
 .prose hr {
-  @apply my-14 border-neutral-900;
+  @apply my-14 border-line;
 }
 
 .prose figure {
@@ -104,7 +127,7 @@ html {
 }
 
 .prose figcaption {
-  @apply mt-2 text-sm text-neutral-500;
+  @apply mt-2 text-sm text-muted;
 }
 
 .prose img {
@@ -120,7 +143,7 @@ html:has(dialog[open]) {
 }
 
 .prose pre {
-  @apply my-6 overflow-x-auto border border-neutral-900 p-4 font-mono text-sm;
+  @apply my-6 overflow-x-auto rounded-lg border border-line bg-surface p-4 font-mono text-sm;
   scrollbar-width: none;
 }
 
@@ -129,11 +152,11 @@ html:has(dialog[open]) {
 }
 
 .prose code {
-  @apply font-mono text-[0.875em] text-accent;
+  @apply font-mono text-[0.85em] text-accent;
 }
 
 .prose pre code {
-  @apply text-sm text-neutral-200;
+  @apply text-sm text-ink;
   line-height: 1.6;
 }
 
@@ -143,15 +166,15 @@ html:has(dialog[open]) {
 
 .prose th,
 .prose td {
-  @apply border-b border-neutral-900 py-2 pr-8 text-left;
+  @apply border-b border-line py-2 pr-8 text-left;
 }
 
 .prose th {
-  @apply text-xs font-medium text-neutral-500;
+  @apply text-xs font-medium text-muted;
 }
 
 .prose .callout {
-  @apply my-6 flex gap-3 border border-neutral-900 px-4 py-3;
+  @apply my-6 flex gap-3 rounded-lg border border-line bg-surface px-4 py-3;
 }
 
 .prose .callout > div {

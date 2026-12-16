@@ -3,8 +3,17 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import type { TreeItem } from '@/lib/reading'
 
-const CELLS = 28
+const CELLS = 20
 const ACTIVE_LINE = 0.4
+const COMPLETE = 0.98
+
+function Trophy() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" className="fill-bg">
+      <path d="M2 0h10v2H2zM0 2h2v4H0zM12 2h2v4h-2zM2 2h10v4H2zM2 6h2v2H2zM10 6h2v2h-2zM4 6h6v4H4zM6 10h2v2H6zM3 12h8v2H3z" />
+    </svg>
+  )
+}
 
 export function ReadingRail({
   tree,
@@ -54,17 +63,27 @@ export function ReadingRail({
     <>
       <div
         aria-hidden="true"
-        className="fixed top-0 left-0 z-50 h-0.5 bg-accent"
+        className="fixed top-0 left-0 z-50 h-1 bg-[repeating-linear-gradient(90deg,var(--color-accent)_0_8px,transparent_8px_10px)]"
         style={{ width: `${progress * 100}%` }}
       />
-      <div className="xl:grid xl:grid-cols-[minmax(0,43rem)_15rem] xl:justify-between xl:gap-8">
-        <article ref={article}>{children}</article>
-        <aside aria-label="Reading progress" className="hidden xl:block">
-          <div className="sticky top-8 font-mono text-xs">
+      <div className="flex flex-wrap items-start gap-10">
+        <article
+          ref={article}
+          data-mask=""
+          className="min-w-0 max-w-[720px] flex-[999_1_520px] bg-bg shadow-[0_0_0_24px_var(--color-bg)]"
+        >
+          {children}
+        </article>
+        <aside
+          data-mask=""
+          aria-label="Reading progress"
+          className="sticky top-6 w-60 flex-none max-[1180px]:hidden"
+        >
+          <div className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-[18px]">
             {tree.length > 0 && (
-              <nav aria-label="Tree" className="mb-6">
-                <p className="mb-2 tracking-[.02em] text-neutral-500">TREE</p>
-                <ul className="flex flex-col gap-1.5">
+              <nav aria-label="Sections" className="flex flex-col gap-2.5 text-[13px]">
+                <p className="font-mono text-[11px] tracking-[.08em] text-muted">ON THIS PAGE</p>
+                <ul className="flex flex-col gap-2.5">
                   {tree.map((item) => {
                     const active = item.id === activeId
                     return (
@@ -73,9 +92,12 @@ export function ReadingRail({
                           href={`#${item.id}`}
                           onClick={(event) => go(event, item.id)}
                           aria-current={active ? 'location' : undefined}
-                          className={`flex transition-colors ${active ? 'text-neutral-100' : 'text-neutral-500 hover:text-neutral-300'}`}
+                          className={`flex items-center gap-2.5 transition-colors ${active ? 'text-ink' : 'text-muted hover:text-ink'}`}
                         >
-                          <span className={`mr-[10px] ${active ? 'text-neutral-300' : 'text-neutral-700'}`}>└</span>
+                          <span
+                            aria-hidden="true"
+                            className={`size-1.5 flex-none ${active ? 'bg-accent shadow-[inset_0_0_0_1px_var(--color-accent)]' : 'shadow-[inset_0_0_0_1px_var(--color-dim)]'}`}
+                          />
                           <span className="min-w-0 truncate">{item.text}</span>
                         </a>
                       </li>
@@ -84,12 +106,26 @@ export function ReadingRail({
                 </ul>
               </nav>
             )}
-            <p className="whitespace-nowrap text-neutral-700">
-              <b className="font-normal text-neutral-300">{'▓'.repeat(filled)}</b>
-              {'░'.repeat(CELLS - filled)}
-              <span className="ml-2 text-neutral-500">{String(Math.round(progress * 100)).padStart(2, '0')}%</span>
-            </p>
-            <p className="mt-2 text-neutral-500">{readingTime} READ</p>
+            <div className="flex flex-col gap-2.5">
+              <div aria-hidden="true" className="grid grid-cols-20 gap-0.5">
+                {Array.from({ length: CELLS }, (_, index) => (
+                  <span key={index} className={`aspect-square ${index < filled ? 'bg-accent' : 'bg-cell'}`} />
+                ))}
+              </div>
+              <p className="flex justify-between font-mono text-[11px] tracking-[.06em] text-muted uppercase">
+                <span>{readingTime} read</span>
+                <span className="text-ink">{String(Math.round(progress * 100)).padStart(2, '0')}%</span>
+              </p>
+            </div>
+            {progress > COMPLETE && (
+              <p
+                role="status"
+                className="flex items-center gap-2.5 rounded-md bg-accent px-3 py-2.5 text-[13px] font-semibold text-bg"
+              >
+                <Trophy />
+                Post complete
+              </p>
+            )}
           </div>
         </aside>
       </div>

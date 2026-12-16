@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { ContactForm } from '@/components/contact-form'
+import { TextArea } from '@/components/text-area'
 
 export const metadata: Metadata = {
   title: 'Contact',
@@ -8,10 +9,10 @@ export const metadata: Metadata = {
 
 export default function Contact() {
   return (
-    <section>
-      <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Get in touch</h1>
-      <p className="mt-3 mb-10 text-neutral-400">Send me a message and I'll reply by email.</p>
+    <TextArea>
+      <h1 className="text-[2rem] leading-[1.1] font-semibold tracking-[-.03em] md:text-[2.75rem]">Get in touch</h1>
+      <p className="mt-3 mb-10 text-ink-2">Send me a message and I'll reply by email.</p>
       <ContactForm />
-    </section>
+    </TextArea>
   )
 }
