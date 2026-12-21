@@ -20,6 +20,7 @@ Implemented ✅
 - Home page with the latest post and a sidebar listing every entry, grouped by type (`app/page.tsx`, `components/sidebar.tsx`, `components/post-nav.tsx`)
 - Post pages by slug (`app/posts/[slug]/page.tsx`)
 - Notion block rendering, code highlighting with sugar-high, zoomable images (`components/notion-blocks.tsx`)
+- Charts and diagrams from Mermaid code blocks, math with KaTeX, and embeds for known sites (`lib/mermaid.ts`, `lib/embeds.ts`)
 - Post types: Post, Note and Recommendation with category and 0–5 star rating (`lib/notion.ts`, `components/stars.tsx`)
 - Fresh links for expiring Notion file uploads (`app/api/notion-file/[blockId]/route.ts`)
 - Contact form through Resend with honeypot, minimum fill time, validation and per-IP rate limit (`app/contact/`, `app/api/contact/route.ts`)
@@ -104,6 +105,21 @@ Files uploaded to Notion have links that expire after an hour, so uploaded image
 
 Changing a post's title changes its URL unless `Slug` is set. Set `Slug` on posts whose links you share.
 
+## Charts, math and embeds
+
+- **Charts and diagrams:** add a Notion code block with the language set to `Mermaid`. Notion previews it, and the site renders it to SVG on the server in the site's colors, so the page ships no chart JavaScript. Bar and line charts use `xychart`, pie charts `pie`, and flows `flowchart`. A diagram that does not parse shows as a code block. The block caption becomes the figure caption and the diagram's accessible label.
+
+  ```
+  xychart
+    title "Monthly spending"
+    x-axis [Sep, Oct, Nov, Dec]
+    y-axis "BRL" 0 --> 9000
+    bar [5200, 6100, 8039, 5365]
+  ```
+
+- **Math:** Notion equation blocks and inline equations are rendered with KaTeX.
+- **Embeds:** an embed or video block plays inline for YouTube, Vimeo, Loom, Spotify, CodePen, Figma, Flourish, Datawrapper, Google Maps embeds and posts on X. Any other URL shows as a link.
+
 ## Customizing
 
 Name, description and profile links are in `lib/site.ts`. The left column is in `components/sidebar.tsx`, the font is set in `app/layout.tsx`, and the accent color is `--color-accent` in `app/global.css`.
@@ -116,6 +132,6 @@ The home page always shows the latest published post, and the left column lists 
 
 ```
 app/          Routes: home, posts/[slug], contact, rss, sitemap, robots, API routes
-components/   Sidebar, post view, Notion block renderer, contact form
-lib/          Notion client and queries (notion.ts), site config (site.ts)
+components/   Sidebar, post view, Notion block renderer, X post embed, contact form
+lib/          Notion client and queries (notion.ts), site config (site.ts), Mermaid rendering (mermaid.ts), embed URLs (embeds.ts)
 ```

@@ -1,9 +1,13 @@
 import { Fragment, type ReactNode } from 'react'
+import katex from 'katex'
 import { highlight } from 'sugar-high'
 import type { RichTextItemResponse } from '@notionhq/client/build/src/api-endpoints'
 import type { Block, Post } from '@/lib/notion'
 import { headingId, plain } from '@/lib/reading'
+import { Tweet } from '@/components/tweet'
 import { ZoomableImage } from '@/components/zoomable-image'
+import { embedFor } from '@/lib/embeds'
+import { renderMermaid } from '@/lib/mermaid'
 
 type Context = { postsById: Map<string, Post> }
 
@@ -31,7 +35,7 @@ function RichText({ text, context }: { text: RichTextItemResponse[]; context: Co
   return text.map((part, index) => {
     const { bold, italic, strikethrough, underline, code } = part.annotations
     let node: ReactNode = part.plain_text
-    if (part.type === 'equation') node = <code>{part.equation.expression}</code>
+    if (part.type === 'equation') node = <MathFormula expression={part.equation.expression} display={false} />
     if (code) node = <code>{node}</code>
     if (bold) node = <strong>{node}</strong>
     if (italic) node = <em>{node}</em>
@@ -78,9 +82,71 @@ function Caption({ text, context }: { text: RichTextItemResponse[]; context: Con
   )
 }
 
-function youtubeId(url: string) {
-  const match = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/)
-  return match?.[1]
+function MathFormula({ expression, display }: { expression: string; display: boolean }) {
+  const html = katex.renderToString(expression, { displayMode: display, throwOnError: false, output: 'htmlAndMathml' })
+  const Tag = display ? 'div' : 'span'
+  return <Tag className={display ? 'math-block' : undefined} dangerouslySetInnerHTML={{ __html: html }} />
+}
+
+async function MermaidDiagram({
+  id,
+  source,
+  caption,
+  context,
+}: {
+  id: string
+  source: string
+  caption: RichTextItemResponse[]
+  context: Context
+}) {
+  const svg = await renderMermaid(id, source)
+  if (!svg) return <CodeBlock source={source} caption={caption} context={context} />
+  const label = plain(caption)
+  return (
+    <figure>
+      <div className="diagram" role="img" aria-label={label || 'Diagram'} dangerouslySetInnerHTML={{ __html: svg }} />
+      <Caption text={caption} context={context} />
+    </figure>
+  )
+}
+
+function CodeBlock({ source, caption, context }: { source: string; caption: RichTextItemResponse[]; context: Context }) {
+  return (
+    <figure>
+      <pre>
+        <code dangerouslySetInnerHTML={{ __html: highlight(source) }} />
+      </pre>
+      <Caption text={caption} context={context} />
+    </figure>
+  )
+}
+
+function EmbedOrLink({ url, caption, context }: { url: string; caption: RichTextItemResponse[]; context: Context }) {
+  const embed = embedFor(url)
+  if (!embed) return <LinkCard url={url} caption={caption} context={context} />
+  if (embed.kind === 'tweet') {
+    return (
+      <figure>
+        <Tweet url={embed.url} />
+        <Caption text={caption} context={context} />
+      </figure>
+    )
+  }
+  return (
+    <figure>
+      <iframe
+        className={embed.height ? 'embed' : 'video'}
+        style={embed.height ? { height: embed.height } : undefined}
+        src={embed.src}
+        title={plain(caption) || embed.title}
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        allowFullScreen
+        loading="lazy"
+        referrerPolicy="strict-origin-when-cross-origin"
+      />
+      <Caption text={caption} context={context} />
+    </figure>
+  )
 }
 
 function Children({ block, context }: { block: Block; context: Context }) {
@@ -138,14 +204,10 @@ function BlockView({ block, context }: { block: Block; context: Context }) {
       )
     case 'code': {
       const source = plain(block.code.rich_text)
-      return (
-        <figure>
-          <pre>
-            <code dangerouslySetInnerHTML={{ __html: highlight(source) }} />
-          </pre>
-          <Caption text={block.code.caption} context={context} />
-        </figure>
-      )
+      if (block.code.language === 'mermaid') {
+        return <MermaidDiagram id={block.id} source={source} caption={block.code.caption} context={context} />
+      }
+      return <CodeBlock source={source} caption={block.code.caption} context={context} />
     }
     case 'divider':
       return <hr />
@@ -171,34 +233,16 @@ function BlockView({ block, context }: { block: Block; context: Context }) {
         )
       }
       if (block.video.type !== 'external') return null
-      const url = block.video.external.url
-      const id = youtubeId(url)
-      if (!id) return <LinkCard url={url} caption={block.video.caption} context={context} />
-      return (
-        <figure>
-          <iframe
-            className="video"
-            src={`https://www.youtube-nocookie.com/embed/${id}`}
-            title={plain(block.video.caption) || 'YouTube video'}
-            allowFullScreen
-            loading="lazy"
-          />
-          <Caption text={block.video.caption} context={context} />
-        </figure>
-      )
+      return <EmbedOrLink url={block.video.external.url} caption={block.video.caption} context={context} />
     }
     case 'bookmark':
       return <LinkCard url={block.bookmark.url} caption={block.bookmark.caption} context={context} />
     case 'embed':
-      return <LinkCard url={block.embed.url} caption={block.embed.caption} context={context} />
+      return <EmbedOrLink url={block.embed.url} caption={block.embed.caption} context={context} />
     case 'link_preview':
       return <LinkCard url={block.link_preview.url} caption={[]} context={context} />
     case 'equation':
-      return (
-        <pre>
-          <code>{block.equation.expression}</code>
-        </pre>
-      )
+      return <MathFormula expression={block.equation.expression} display />
     case 'toggle':
       return (
         <details>

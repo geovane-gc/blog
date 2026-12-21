@@ -216,3 +216,28 @@ html:has(dialog[open]) {
 .prose > :first-child {
   margin-top: 0;
 }
+
+.prose .diagram {
+  @apply overflow-x-auto rounded-lg border border-line bg-surface p-4;
+}
+
+.prose .diagram svg {
+  @apply mx-auto h-auto max-w-full;
+}
+
+.prose .diagram svg.mermaid-flowchart,
+.prose .diagram svg.mermaid-sequence {
+  @apply min-w-lg;
+}
+
+.prose .embed {
+  @apply w-full rounded-lg border-0;
+}
+
+.prose .tweet {
+  @apply flex justify-center;
+}
+
+.prose .math-block {
+  @apply my-6 overflow-x-auto;
+}
