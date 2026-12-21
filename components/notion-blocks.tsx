@@ -11,9 +11,18 @@ function normalizeId(value: string) {
   return value.replaceAll('-', '').toLowerCase()
 }
 
+const NOTION_HOSTS = /(^|\.)(notion\.so|notion\.com|notion\.site)$/
+
+function notionPageId(href: string) {
+  if (href.startsWith('/')) return href.slice(1).split(/[?#]/)[0]
+  const url = URL.parse(href)
+  if (!url || !NOTION_HOSTS.test(url.hostname)) return null
+  return url.pathname.replaceAll('-', '').match(/[0-9a-f]{32}$/i)?.[0] ?? null
+}
+
 function resolveHref(href: string, context: Context) {
-  if (!href.startsWith('/')) return href
-  const id = href.slice(1).split(/[?#]/)[0]
+  const id = notionPageId(href)
+  if (id === null) return href
   const post = context.postsById.get(normalizeId(id))
   return post ? `/posts/${post.slug}` : null
 }
